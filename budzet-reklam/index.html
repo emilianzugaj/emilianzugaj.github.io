@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probabilistyczny podział budżetu reklam · Emilian Zugaj</title>
+<meta name="description" content="Thompson sampling i krzywe nasycenia dzielą dzienny budżet reklam na Facebooku. Symulacja: +20% zysku względem równego podziału. Python bez bibliotek, kod do pobrania.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<nav><a href="../">← wszystkie projekty</a></nav>
+<h1>Probabilistyczny podział budżetu reklam</h1>
+<p class="en">Probabilistic ad budget allocation with Thompson sampling</p>
+
+<h2>Problem</h2>
+<p>Mała firma ma kilka reklam i stały budżet dzienny. Równy podział marnuje pieniądze na słabe reklamy.
+Wszystko na „najlepszą” reklamę też nie działa: po kilku dniach mało danych, a im więcej pieniędzy w jedną reklamę, tym droższy każdy kolejny klient.</p>
+
+<h2>Jak działa</h2>
+<ol class="flow">
+  <li>Wyniki z wczoraj<small>eksport z Menedżera reklam (CSV)</small></li>
+  <li>Rozkład Beta konwersji dla każdej reklamy<small>mało danych = szeroka niepewność</small></li>
+  <li>Thompson sampling<small>losuje wiarygodną konwersję; słabe reklamy tracą budżet stopniowo</small></li>
+  <li>Krzywa nasycenia dla każdej reklamy<small>malejące przychody z kolejnych złotówek</small></li>
+  <li>Budżet w porcjach po 5 zł<small>każda porcja tam, gdzie da największy przyrost; stop, gdy nic się nie zwraca</small></li>
+  <li class="human">Plan na jutro z P(zysk)<small>człowiek ustawia budżety</small></li>
+</ol>
+<p>Opcja: wartość przyszłego zasięgu (zł za 1000 nowych osób), gdy firma chce dziś oddać trochę zysku za markę jutro.</p>
+
+<h2>Wynik (symulacja: 30 dni, 300 zł/dzień, średnia z 8 miesięcy)</h2>
+<table>
+  <tr><th>Strategia</th><th>Zysk</th><th>Nowy zasięg</th></tr>
+  <tr><td>Równy podział</td><td class="n">9 677 zł</td><td class="n">254 043</td></tr>
+  <tr><td>Thompson, tylko zysk</td><td class="n"><b>11 658 zł (+20%)</b></td><td class="n">266 362</td></tr>
+  <tr><td>Thompson, zasięg 15 zł/1000</td><td class="n">11 143 zł (+15%)</td><td class="n"><b>281 067 (+11%)</b></td></tr>
+</table>
+<p class="legend">Symulowany rynek: 5 reklam o ukrytych parametrach. Skrypt ich nie zna; uczy się tylko z dziennych wyników.</p>
+
+<h2>Kod</h2>
+<p><a href="budget.py">budget.py</a> · <a href="README.md">README.md</a> (po polsku) · <a href="example.csv">example.csv</a><br>
+<code>python budget.py simulate</code> — porównanie strategii · <code>python budget.py plan example.csv --budget 200</code> — plan na jutro · <code>python budget.py check</code> — test</p>
+
+<h2>Narzędzia</h2>
+<p class="tags"><span>Python, sama biblioteka standardowa</span><span>Thompson sampling</span><span>rozkład Beta</span><span>symulacja</span></p>
+
+<h2>AI tylko tam, gdzie się opłaca</h2>
+<p class="note">Tu nie ma modelu językowego. Problem jest liczbowy, więc rozwiązuje go statystyka: tania, powtarzalna i możliwa do sprawdzenia testem.
+Zmiany budżetu powyżej progu w planowanym wdrożeniu idą najpierw do akceptacji człowieka.</p>
+</main>
+</body>
+</html>

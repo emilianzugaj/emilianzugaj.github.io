@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent sprzedażowy z komentarzy na Facebooku · Emilian Zugaj</title>
+<meta name="description" content="Z komentarzy pod postami wybiera osoby gotowe do zakupu i szkicuje odpowiedzi. 8 etapów w kodzie, 2 wywołania AI, nic nie wychodzi bez akceptacji człowieka.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<nav><a href="../">← wszystkie projekty</a></nav>
+<h1>Agent sprzedażowy</h1>
+<p class="en">Sales agent: from Facebook comments to approved reply drafts</p>
+
+<h2>Problem</h2>
+<p>Pod postem firmy są setki komentarzy. Wśród nich kilkanaście osób, które chcą kupić: pytają o cenę, rozmiar, dostawę.
+Ręczne przeczytanie wszystkiego zajmuje godziny, a odpowiedź po dwóch dniach to utracona sprzedaż.</p>
+
+<h2>Jak działa</h2>
+<p>10 etapów automatycznych: 8 to zwykły kod (reguły, filtry, usuwanie duplikatów), 2 to wsadowe wywołania Claude Haiku.
+Na końcu człowiek: żadna wiadomość nie wychodzi bez jednego dotknięcia „wyślij”.</p>
+<ol class="flow">
+  <li>Komentarze spod posta<small>kod · workflow n8n</small></li>
+  <li>Reguły i filtry<small>kod · rozstrzygają 90% komentarzy</small></li>
+  <li>Grupowanie i usuwanie duplikatów<small>kod · komentarze → osoby</small></li>
+  <li class="ai">Claude Haiku, 2 wywołania wsadowe<small>AI · ocena reszty i szkic odpowiedzi</small></li>
+  <li class="human">Lista szkiców w aplikacji<small>człowiek · zatwierdza lub odrzuca</small></li>
+</ol>
+<p class="legend"><i style="background:var(--code)"></i>kod <i style="background:var(--ai)"></i>AI <i style="background:var(--human)"></i>człowiek</p>
+
+<h2>Wynik (prawdziwe uruchomienie)</h2>
+<div class="stats">
+  <div class="stat"><b>641</b><span>komentarzy na wejściu</span></div>
+  <div class="stat"><b>231</b><span>osób po grupowaniu</span></div>
+  <div class="stat"><b>13–14</b><span>szkiców do akceptacji</span></div>
+  <div class="stat"><b>90%</b><span>komentarzy rozstrzygnęły reguły, bez AI</span></div>
+  <div class="stat"><b>~0,0004 USD</b><span>koszt AI na jeden szkic</span></div>
+</div>
+
+<h2>Film</h2>
+<div class="placeholder">Nagranie działania — wkrótce.</div>
+
+<h2>Narzędzia</h2>
+<p class="tags"><span>n8n</span><span>JavaScript + testy</span><span>Claude Haiku (wsadowo)</span><span>aplikacja z listą szkiców</span></p>
+
+<h2>AI tylko tam, gdzie się opłaca</h2>
+<p class="note">Reguły są darmowe, szybkie i przewidywalne, więc to one odsiewają większość komentarzy.
+AI czyta tylko to, czego reguły nie rozstrzygnęły, i robi to wsadowo, dlatego szkic kosztuje ułamek centa.
+Wysłanie wiadomości do klienta to decyzja z konsekwencjami, więc zostaje przy człowieku.
+Na stronie nie ma nazwisk komentujących ani danych klientów.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orkiestracja wielu sesji Claude Code · Emilian Zugaj</title>
+<meta name="description" content="Jeden launcher w PowerShell prowadzi 10+ sesji Claude Code równolegle na jednym komputerze: kolejka pracy na projekt, reguły pilnowane przez kod, routing modeli.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<nav><a href="../">← wszystkie projekty</a></nav>
+<h1>Orkiestracja wielu sesji Claude Code</h1>
+<p class="en">Running 10+ AI coding sessions in parallel on one PC</p>
+
+<h2>Problem</h2>
+<p>Jeden agent AI na raz to jeden projekt na raz. Wiele agentów naraz to ryzyko: jeden nadpisuje pliki drugiego,
+ten sam błąd powtarza się w kolejnych sesjach, a drogi model liczy rzeczy, które zrobiłby tańszy.</p>
+
+<h2>Jak działa</h2>
+<ol class="flow">
+  <li>Launcher w PowerShell<small>uruchamia sesje projektów, które mają pracę</small></li>
+  <li>Kolejka pracy na projekt<small>plik next.md: pierwsza linia = następny krok</small></li>
+  <li class="ai">Sesja Claude Code<small>routing: tani model do wyszukiwania, mocny do projektowania</small></li>
+  <li>Hooki przed każdym poleceniem<small>kod sprawdza i blokuje, zanim coś się wykona</small></li>
+  <li>Praca w tle, ukryta i bez dźwięku<small>testy i buildy nie zajmują ekranu</small></li>
+  <li class="human">Pytania do właściciela zebrane w jednym miejscu<small>człowiek decyduje o tym, co nieodwracalne</small></li>
+</ol>
+
+<h2>Reguły pilnowane przez kod, nie przez prośby</h2>
+<ul>
+  <li><b>Bariera zapisu</b> między projektami: sesja pisze tylko w swoim folderze.</li>
+  <li><b>Poprawki ścieżek</b> i poleceń, które w danym środowisku by się nie udały.</li>
+  <li><b>Diagnoza połączenia</b> z przeglądarką zamiast zgadywania.</li>
+  <li><b>„Ten sam błąd dwa razy → poprawka na stałe”</b>: powtarzająca się awaria staje się regułą albo testem.</li>
+</ul>
+
+<h2>Wynik</h2>
+<div class="stats">
+  <div class="stat"><b>10+</b><span>sesji projektów równolegle na jednym PC</span></div>
+  <div class="stat"><b>1</b><span>launcher i jedna kolejka pracy na projekt</span></div>
+  <div class="stat"><b>ukryte</b><span>testy i buildy w tle: bez okien i bez dźwięku</span></div>
+</div>
+
+<h2>Narzędzia</h2>
+<p class="tags"><span>PowerShell</span><span>Python (hooki)</span><span>Claude Code</span><span>git</span></p>
+
+<h2>AI tylko tam, gdzie się opłaca</h2>
+<p class="note">AI pisze kod i szuka rozwiązań. Zasady bezpieczeństwa nie są prośbą do modelu, tylko kodem, który sprawdza każde polecenie.
+Tańszy model robi proste wyszukiwania, mocniejszy tylko projektowanie. Opisany jest sam projekt systemu, bez danych kont i prywatnych ścieżek.</p>
+</main>
+</body>
+</html>

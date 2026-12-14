@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotygodniowy research automatyczny · Emilian Zugaj</title>
+<meta name="description" content="Co tydzień 3 agenty równolegle szukają dotacji i ofert pracy. Najpierw oficjalne źródła, filtry w kodzie, AI tylko do podsumowania. Raport w git z listą zadań.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<nav><a href="../">← wszystkie projekty</a></nav>
+<h1>Cotygodniowy research automatyczny</h1>
+<p class="en">Weekly automated research: grants and job offers</p>
+
+<h2>Problem</h2>
+<p>Nabory dotacji i oferty pracy pojawiają się w wielu miejscach i szybko wygasają.
+Ręczne przeglądanie co tydzień zajmuje czas, a łatwo przeoczyć termin albo stracić czas na ofertę, która już nie jest aktualna.</p>
+
+<h2>Jak działa</h2>
+<ol class="flow">
+  <li class="ai">3 agenty równolegle<small>każdy ma swój obszar wyszukiwania</small></li>
+  <li>Najpierw oficjalne źródła<small>strony instytucji i ogłoszeń przed agregatorami</small></li>
+  <li>Filtry w kodzie<small>minimalna stawka, bez nocnych zmian, wygasłe oferty odrzucone po polu statusu w samym ogłoszeniu</small></li>
+  <li class="ai">AI: podsumowanie i dopasowanie<small>tylko to, czego kod nie oceni</small></li>
+  <li class="human">Raport w git z linią „do zrobienia”<small>człowiek decyduje, na co aplikować</small></li>
+</ol>
+
+<h2>Wynik</h2>
+<div class="stats">
+  <div class="stat"><b>co tydzień</b><span>raport bez ręcznego przeglądania</span></div>
+  <div class="stat"><b>3</b><span>agenty równolegle</span></div>
+  <div class="stat"><b>3</b><span>twarde filtry w kodzie: stawka, zmiany nocne, ważność</span></div>
+</div>
+
+<h2>Narzędzia</h2>
+<p class="tags"><span>Claude Code (agenty równoległe)</span><span>filtry w kodzie</span><span>git</span><span>Markdown</span></p>
+
+<h2>AI tylko tam, gdzie się opłaca</h2>
+<p class="note">Twarde kryteria (stawka, godziny, data ważności) sprawdza kod, bo musi to robić zawsze tak samo.
+AI robi to, czego kod nie potrafi: streszcza ogłoszenie i ocenia dopasowanie. Każdy raport ma wersję w git, więc widać, co się zmieniło od zeszłego tygodnia.</p>
+</main>
+</body>
+</html>
