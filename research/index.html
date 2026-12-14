@@ -7,11 +7,12 @@
 <meta name="description" content="Co tydzień 3 agenty równolegle szukają dotacji i ofert pracy. Najpierw oficjalne źródła, filtry w kodzie, AI tylko do podsumowania. Raport w git z listą zadań.">
 <link rel="stylesheet" href="../style.css">
 </head>
-<body>
+<body class="c-research">
 <main>
-<nav><a href="../">← wszystkie projekty</a></nav>
+<header>
 <h1>Cotygodniowy research automatyczny</h1>
 <p class="en">Weekly automated research: grants and job offers</p>
+</header>
 
 <h2>Problem</h2>
 <p>Nabory dotacji i oferty pracy pojawiają się w wielu miejscach i szybko wygasają.
@@ -19,12 +20,13 @@ Ręczne przeglądanie co tydzień zajmuje czas, a łatwo przeoczyć termin albo 
 
 <h2>Jak działa</h2>
 <ol class="flow">
-  <li class="ai">3 agenty równolegle<small>każdy ma swój obszar wyszukiwania</small></li>
-  <li>Najpierw oficjalne źródła<small>strony instytucji i ogłoszeń przed agregatorami</small></li>
-  <li>Filtry w kodzie<small>minimalna stawka, bez nocnych zmian, wygasłe oferty odrzucone po polu statusu w samym ogłoszeniu</small></li>
-  <li class="ai">AI: podsumowanie i dopasowanie<small>tylko to, czego kod nie oceni</small></li>
-  <li class="human">Raport w git z linią „do zrobienia”<small>człowiek decyduje, na co aplikować</small></li>
+  <li class="ai"><b>AI</b>3 agenty równolegle<small>każdy ma swój obszar wyszukiwania</small></li>
+  <li><b>kod</b>Najpierw oficjalne źródła<small>strony instytucji i ogłoszeń przed agregatorami</small></li>
+  <li><b>kod</b>Filtry w kodzie<small>minimalna stawka, bez nocnych zmian, wygasłe oferty odrzucone po polu statusu w samym ogłoszeniu</small></li>
+  <li class="ai"><b>AI</b>Podsumowanie i dopasowanie<small>tylko to, czego kod nie oceni</small></li>
+  <li class="human"><b>akceptacja człowieka</b>Raport w git z linią „do zrobienia”<small>człowiek decyduje, na co aplikować</small></li>
 </ol>
+<p class="legend"><i style="background:var(--code)"></i>kod <i style="background:var(--ai)"></i>AI <i style="background:var(--human)"></i>człowiek</p>
 
 <h2>Wynik</h2>
 <div class="stats">

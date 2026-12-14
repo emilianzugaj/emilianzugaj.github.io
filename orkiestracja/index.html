@@ -7,11 +7,12 @@
 <meta name="description" content="Jeden launcher w PowerShell prowadzi 10+ sesji Claude Code równolegle na jednym komputerze: kolejka pracy na projekt, reguły pilnowane przez kod, routing modeli.">
 <link rel="stylesheet" href="../style.css">
 </head>
-<body>
+<body class="c-ork">
 <main>
-<nav><a href="../">← wszystkie projekty</a></nav>
+<header>
 <h1>Orkiestracja wielu sesji Claude Code</h1>
 <p class="en">Running 10+ AI coding sessions in parallel on one PC</p>
+</header>
 
 <h2>Problem</h2>
 <p>Jeden agent AI na raz to jeden projekt na raz. Wiele agentów naraz to ryzyko: jeden nadpisuje pliki drugiego,
@@ -19,13 +20,14 @@ ten sam błąd powtarza się w kolejnych sesjach, a drogi model liczy rzeczy, kt
 
 <h2>Jak działa</h2>
 <ol class="flow">
-  <li>Launcher w PowerShell<small>uruchamia sesje projektów, które mają pracę</small></li>
-  <li>Kolejka pracy na projekt<small>plik next.md: pierwsza linia = następny krok</small></li>
-  <li class="ai">Sesja Claude Code<small>routing: tani model do wyszukiwania, mocny do projektowania</small></li>
-  <li>Hooki przed każdym poleceniem<small>kod sprawdza i blokuje, zanim coś się wykona</small></li>
-  <li>Praca w tle, ukryta i bez dźwięku<small>testy i buildy nie zajmują ekranu</small></li>
-  <li class="human">Pytania do właściciela zebrane w jednym miejscu<small>człowiek decyduje o tym, co nieodwracalne</small></li>
+  <li><b>kod</b>Launcher w PowerShell<small>uruchamia sesje projektów, które mają pracę</small></li>
+  <li><b>kod</b>Kolejka pracy na projekt<small>plik next.md: pierwsza linia = następny krok</small></li>
+  <li class="ai"><b>AI</b>Sesja Claude Code<small>routing: tani model do wyszukiwania, mocny do projektowania</small></li>
+  <li><b>kod</b>Hooki przed każdym poleceniem<small>kod sprawdza i blokuje, zanim coś się wykona</small></li>
+  <li><b>kod</b>Praca w tle, ukryta i bez dźwięku<small>testy i buildy nie zajmują ekranu</small></li>
+  <li class="human"><b>akceptacja człowieka</b>Pytania do właściciela zebrane w jednym miejscu<small>człowiek decyduje o tym, co nieodwracalne</small></li>
 </ol>
+<p class="legend"><i style="background:var(--code)"></i>kod <i style="background:var(--ai)"></i>AI <i style="background:var(--human)"></i>człowiek</p>
 
 <h2>Reguły pilnowane przez kod, nie przez prośby</h2>
 <ul>

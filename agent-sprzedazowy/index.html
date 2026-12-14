@@ -7,11 +7,12 @@
 <meta name="description" content="Z komentarzy pod postami wybiera osoby gotowe do zakupu i szkicuje odpowiedzi. 8 etapów w kodzie, 2 wywołania AI, nic nie wychodzi bez akceptacji człowieka.">
 <link rel="stylesheet" href="../style.css">
 </head>
-<body>
+<body class="c-agent">
 <main>
-<nav><a href="../">← wszystkie projekty</a></nav>
+<header>
 <h1>Agent sprzedażowy</h1>
 <p class="en">Sales agent: from Facebook comments to approved reply drafts</p>
+</header>
 
 <h2>Problem</h2>
 <p>Pod postem firmy są setki komentarzy. Wśród nich kilkanaście osób, które chcą kupić: pytają o cenę, rozmiar, dostawę.
@@ -21,11 +22,11 @@ Ręczne przeczytanie wszystkiego zajmuje godziny, a odpowiedź po dwóch dniach 
 <p>10 etapów automatycznych: 8 to zwykły kod (reguły, filtry, usuwanie duplikatów), 2 to wsadowe wywołania Claude Haiku.
 Na końcu człowiek: żadna wiadomość nie wychodzi bez jednego dotknięcia „wyślij”.</p>
 <ol class="flow">
-  <li>Komentarze spod posta<small>kod · workflow n8n</small></li>
-  <li>Reguły i filtry<small>kod · rozstrzygają 90% komentarzy</small></li>
-  <li>Grupowanie i usuwanie duplikatów<small>kod · komentarze → osoby</small></li>
-  <li class="ai">Claude Haiku, 2 wywołania wsadowe<small>AI · ocena reszty i szkic odpowiedzi</small></li>
-  <li class="human">Lista szkiców w aplikacji<small>człowiek · zatwierdza lub odrzuca</small></li>
+  <li><b>kod</b>Komentarze spod posta<small>workflow n8n</small></li>
+  <li><b>kod</b>Reguły i filtry<small>rozstrzygają 90% komentarzy</small></li>
+  <li><b>kod</b>Grupowanie i usuwanie duplikatów<small>komentarze → osoby</small></li>
+  <li class="ai"><b>AI</b>Claude Haiku, 2 wywołania wsadowe<small>ocena reszty i szkic odpowiedzi</small></li>
+  <li class="human"><b>akceptacja człowieka</b>Lista szkiców w aplikacji<small>człowiek zatwierdza lub odrzuca każdy szkic</small></li>
 </ol>
 <p class="legend"><i style="background:var(--code)"></i>kod <i style="background:var(--ai)"></i>AI <i style="background:var(--human)"></i>człowiek</p>
 

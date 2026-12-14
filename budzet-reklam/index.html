@@ -7,11 +7,12 @@
 <meta name="description" content="Thompson sampling i krzywe nasycenia dzielą dzienny budżet reklam na Facebooku. Symulacja: +20% zysku względem równego podziału. Python bez bibliotek, kod do pobrania.">
 <link rel="stylesheet" href="../style.css">
 </head>
-<body>
+<body class="c-budzet">
 <main>
-<nav><a href="../">← wszystkie projekty</a></nav>
+<header>
 <h1>Probabilistyczny podział budżetu reklam</h1>
 <p class="en">Probabilistic ad budget allocation with Thompson sampling</p>
+</header>
 
 <h2>Problem</h2>
 <p>Mała firma ma kilka reklam i stały budżet dzienny. Równy podział marnuje pieniądze na słabe reklamy.
@@ -19,16 +20,32 @@ Wszystko na „najlepszą” reklamę też nie działa: po kilku dniach mało da
 
 <h2>Jak działa</h2>
 <ol class="flow">
-  <li>Wyniki z wczoraj<small>eksport z Menedżera reklam (CSV)</small></li>
-  <li>Rozkład Beta konwersji dla każdej reklamy<small>mało danych = szeroka niepewność</small></li>
-  <li>Thompson sampling<small>losuje wiarygodną konwersję; słabe reklamy tracą budżet stopniowo</small></li>
-  <li>Krzywa nasycenia dla każdej reklamy<small>malejące przychody z kolejnych złotówek</small></li>
-  <li>Budżet w porcjach po 5 zł<small>każda porcja tam, gdzie da największy przyrost; stop, gdy nic się nie zwraca</small></li>
-  <li class="human">Plan na jutro z P(zysk)<small>człowiek ustawia budżety</small></li>
+  <li><b>kod</b>Wyniki z wczoraj<small>eksport z Menedżera reklam (CSV)</small></li>
+  <li><b>kod</b>Rozkład Beta konwersji dla każdej reklamy<small>mało danych = szeroka niepewność</small></li>
+  <li><b>kod</b>Thompson sampling<small>losuje wiarygodną konwersję; słabe reklamy tracą budżet stopniowo</small></li>
+  <li><b>kod</b>Krzywa nasycenia dla każdej reklamy<small>malejące przychody z kolejnych złotówek</small></li>
+  <li><b>kod</b>Budżet w porcjach po 5 zł<small>każda porcja tam, gdzie da największy przyrost; stop, gdy nic się nie zwraca</small></li>
+  <li class="human"><b>akceptacja człowieka</b>Plan na jutro z P(zysk)<small>człowiek ustawia budżety</small></li>
 </ol>
+<p class="legend"><i style="background:var(--code)"></i>kod (bez AI) <i style="background:var(--human)"></i>człowiek</p>
 <p>Opcja: wartość przyszłego zasięgu (zł za 1000 nowych osób), gdy firma chce dziś oddać trochę zysku za markę jutro.</p>
 
 <h2>Wynik (symulacja: 30 dni, 300 zł/dzień, średnia z 8 miesięcy)</h2>
+<div class="stats">
+  <div class="stat"><b>+20%</b><span>zysku względem równego podziału</span></div>
+  <div class="stat"><b>+11%</b><span>nowego zasięgu z opcją wartości zasięgu</span></div>
+  <div class="stat"><b>0</b><span>bibliotek: sam Python standardowy</span></div>
+</div>
+<div class="chart">
+  <h3>Zysk w 30 dni</h3>
+  <div class="bar"><span>Równy podział</span><div style="width:83%">9 677 zł</div></div>
+  <div class="bar t"><span>Thompson</span><div style="width:100%">11 658 zł</div></div>
+  <div class="bar r"><span>Thompson + zasięg</span><div style="width:95.6%">11 143 zł</div></div>
+  <h3>Nowy zasięg (osoby)</h3>
+  <div class="bar"><span>Równy podział</span><div style="width:90.4%">254 043</div></div>
+  <div class="bar t"><span>Thompson</span><div style="width:94.8%">266 362</div></div>
+  <div class="bar r"><span>Thompson + zasięg</span><div style="width:100%">281 067</div></div>
+</div>
 <table>
   <tr><th>Strategia</th><th>Zysk</th><th>Nowy zasięg</th></tr>
   <tr><td>Równy podział</td><td class="n">9 677 zł</td><td class="n">254 043</td></tr>
