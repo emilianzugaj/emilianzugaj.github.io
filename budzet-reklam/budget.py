@@ -55,9 +55,10 @@ def fit_curve(days, k0, sat0):
 
 
 class Planner:
-    def __init__(self, margin=0.4, reach_value=0.0, saturation=300.0, rng=None):
+    def __init__(self, margin=0.4, reach_value=0.0, saturation=300.0, rng=None, window_days=None):
         self.margin, self.reach_value, self.sat = margin, reach_value, saturation
         self.rng = rng or random.Random()
+        self.window_days = window_days  # set when ads carry window totals, not daily history
 
     def _pooled(self, ads):
         imp = sum(a.impressions for a in ads); buy = sum(a.purchases for a in ads)
@@ -69,7 +70,11 @@ class Planner:
 
     def _ad_terms(self, a, pooled):
         rate, k0, aov0 = pooled
-        k, sat = fit_curve(a.days, a.impressions / a.spend if a.spend else k0, self.sat)
+        if a.spend:
+            k0 = a.impressions / a.spend  # average yield, already cut by saturation
+            if self.window_days and not a.days:  # undo the cut at the ad's average daily spend
+                k0 *= 1 + a.spend / self.window_days / self.sat
+        k, sat = fit_curve(a.days, k0, self.sat)
         aov = (a.revenue + aov0 * PRIOR_AOV_N) / (a.purchases + PRIOR_AOV_N)
         rr = a.reach / a.impressions if a.impressions else 0.6
         alpha = rate * PRIOR_K + a.purchases
@@ -87,6 +92,8 @@ class Planner:
 
     def plan(self, ads, budget, draws=2000, floor=0.0):
         """floor: zl every ad gets first (a learning phase, so one unlucky day does not kill an ad)."""
+        if not ads:
+            return []
         pooled = self._pooled(ads)
         terms = [self._ad_terms(a, pooled) for a in ads]
         sampled = [self.rng.betavariate(al, be) for _, al, be in terms]
@@ -184,7 +191,9 @@ def cmd_plan(o):
     days = max(1, o.window_days)
     # turn window totals into a daily saturation guess: double the average daily spend per ad
     sat = max(STEP, 2 * sum(a.spend for a in ads) / days / max(1, len(ads)))
-    rows = Planner(o.margin, o.reach_value, sat).plan(ads, o.budget)
+    if not ads:
+        sys.exit(f"{o.csv}: no ad rows")
+    rows = Planner(o.margin, o.reach_value, sat, window_days=days).plan(ads, o.budget)
     print(f"{'ad':20} {'budget zl':>9} {'P(profit)':>9} {'exp profit':>10} {'new reach':>9}")
     for r in rows:
         print(f"{r['ad'][:20]:20} {r['spend']:9.0f} {r['p_profit']:9.0%} "
@@ -201,6 +210,12 @@ def cmd_check(_):
     assert sum(t[1] for t in tr) > sum(t[1] for t in ts), "reach value should buy more reach"
     ads = simulate("ts", seed=1)[2]
     assert ads[3].spend < ads[0].spend, "the weak ad should get less money than the bestseller"
+    # plan from window totals: the curve must give back the observed daily impressions
+    pl = Planner(saturation=200.0, window_days=14)
+    a = Ad("x", 1400, 70000, 48000, 52, 8300)
+    (k, sat, _, _), _, _ = pl._ad_terms(a, pl._pooled([a]))
+    assert abs(pl.impressions(100, k, sat) - 5000) < 1, "window totals: k ignores saturation"
+    assert pl.plan([], 300) == [], "no ads: empty plan, no crash"
     print("check ok: profit", round(sum(t[0] for t in ts) / len(ts)), "vs equal",
           round(sum(eq) / len(eq)), "| reach", round(sum(t[1] for t in tr) / len(tr)),
           "vs", round(sum(t[1] for t in ts) / len(ts)))
