@@ -65,6 +65,8 @@ class Planner:
         spend = sum(a.spend for a in ads); rev = sum(a.revenue for a in ads)
         rate = (buy + 1) / (imp + 1000)
         k = imp / spend if spend else 50.0  # impressions per zl (CPM 20 zl)
+        if spend and self.window_days:  # undo saturation at the average daily spend per ad
+            k *= 1 + spend / len(ads) / self.window_days / self.sat
         aov = rev / buy if buy else 150.0
         return rate, k, aov
 
@@ -216,6 +218,12 @@ def cmd_check(_):
     (k, sat, _, _), _, _ = pl._ad_terms(a, pl._pooled([a]))
     assert abs(pl.impressions(100, k, sat) - 5000) < 1, "window totals: k ignores saturation"
     assert pl.plan([], 300) == [], "no ads: empty plan, no crash"
+    # a new ad with 0 spend borrows the pooled k: it must get the same correction
+    new = Ad("new")
+    (k2, _, _, _), _, _ = pl._ad_terms(new, pl._pooled([a, new]))
+    avg_daily = 1400 / 14 / 2  # pooled spend per ad per day
+    assert abs(k2 - 50 * (1 + avg_daily / 200)) < 1e-6, "0-spend ad: pooled k ignores saturation"
+    assert pl.plan([new], 300)[0]["spend"] >= 0, "only 0-spend ads: no crash"
     print("check ok: profit", round(sum(t[0] for t in ts) / len(ts)), "vs equal",
           round(sum(eq) / len(eq)), "| reach", round(sum(t[1] for t in tr) / len(tr)),
           "vs", round(sum(t[1] for t in ts) / len(ts)))
