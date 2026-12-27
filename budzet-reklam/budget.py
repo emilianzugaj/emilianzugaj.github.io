@@ -54,14 +54,10 @@ def fit_curve(days, k0, sat0):
     return best[1], best[2]
 
 
-def daily_spend(ads, days):
-    """Average daily spend per running ad; 0-spend (new) ads must not dilute it."""
-    return sum(a.spend for a in ads) / days / max(1, sum(a.spend > 0 for a in ads))
-
-
 def window_sat(ads, days):
-    """Daily saturation guess from window totals: double the average daily spend per running ad."""
-    return max(STEP, 2 * daily_spend(ads, days))
+    """Daily saturation guess from window totals: double the average daily spend per running ad
+    (0-spend, new ads must not dilute it)."""
+    return max(STEP, 2 * sum(a.spend for a in ads) / days / max(1, sum(a.spend > 0 for a in ads)))
 
 
 class Planner:
@@ -70,22 +66,24 @@ class Planner:
         self.rng = rng or random.Random()
         self.window_days = window_days  # set when ads carry window totals, not daily history
 
+    def _effective_spend(self, a):
+        """Spend with the saturation loss taken out, so impressions / this = k of the curve."""
+        if self.window_days and not a.days:  # window totals: assume the same spend every day
+            return a.spend / (1 + a.spend / self.window_days / self.sat)
+        return a.spend  # daily history: fit_curve learns the saturation
+
     def _pooled(self, ads):
         imp = sum(a.impressions for a in ads); buy = sum(a.purchases for a in ads)
-        spend = sum(a.spend for a in ads); rev = sum(a.revenue for a in ads)
+        spend = sum(self._effective_spend(a) for a in ads); rev = sum(a.revenue for a in ads)
         rate = (buy + 1) / (imp + 1000)
         k = imp / spend if spend else 50.0  # impressions per zl (CPM 20 zl)
-        if spend and self.window_days:  # undo saturation at the running ads' average daily spend
-            k *= 1 + daily_spend(ads, self.window_days) / self.sat
         aov = rev / buy if buy else 150.0
         return rate, k, aov
 
     def _ad_terms(self, a, pooled):
         rate, k0, aov0 = pooled
         if a.spend:
-            k0 = a.impressions / a.spend  # average yield, already cut by saturation
-            if self.window_days and not a.days:  # undo the cut at the ad's average daily spend
-                k0 *= 1 + a.spend / self.window_days / self.sat
+            k0 = a.impressions / self._effective_spend(a)
         k, sat = fit_curve(a.days, k0, self.sat)
         aov = (a.revenue + aov0 * PRIOR_AOV_N) / (a.purchases + PRIOR_AOV_N)
         rr = a.reach / a.impressions if a.impressions else 0.6
@@ -230,6 +228,10 @@ def cmd_check(_):
     new = Ad("new")
     (k2, _, _, _), _, _ = pl._ad_terms(new, pl._pooled([a, new]))
     assert abs(k2 - k) < 1e-6, "0-spend ad: pooled k must equal the only running ad's k"
+    # very unequal ads with the same true k: a new ad must borrow exactly that k
+    pl2 = Planner(saturation=20.0, window_days=14)
+    uneven = [Ad(str(d), d * 14, round(pl2.impressions(d, 300, 20) * 14)) for d in (100, 1, 1, 1)]
+    assert abs(pl2._pooled(uneven + [new])[1] - 300) < 1, "pooled k wrong when ads spend unequally"
     assert window_sat([a, new, new], 14) == window_sat([a], 14) == 200, "0-spend ads dilute saturation"
     assert window_sat([new], 14) == window_sat([], 14) == STEP, "no spend: smallest saturation"
     assert pl.plan([new], 300)[0]["spend"] >= 0, "only 0-spend ads: no crash"
