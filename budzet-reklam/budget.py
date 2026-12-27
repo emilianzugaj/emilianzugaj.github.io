@@ -54,6 +54,16 @@ def fit_curve(days, k0, sat0):
     return best[1], best[2]
 
 
+def daily_spend(ads, days):
+    """Average daily spend per running ad; 0-spend (new) ads must not dilute it."""
+    return sum(a.spend for a in ads) / days / max(1, sum(a.spend > 0 for a in ads))
+
+
+def window_sat(ads, days):
+    """Daily saturation guess from window totals: double the average daily spend per running ad."""
+    return max(STEP, 2 * daily_spend(ads, days))
+
+
 class Planner:
     def __init__(self, margin=0.4, reach_value=0.0, saturation=300.0, rng=None, window_days=None):
         self.margin, self.reach_value, self.sat = margin, reach_value, saturation
@@ -65,8 +75,8 @@ class Planner:
         spend = sum(a.spend for a in ads); rev = sum(a.revenue for a in ads)
         rate = (buy + 1) / (imp + 1000)
         k = imp / spend if spend else 50.0  # impressions per zl (CPM 20 zl)
-        if spend and self.window_days:  # undo saturation at the average daily spend per ad
-            k *= 1 + spend / len(ads) / self.window_days / self.sat
+        if spend and self.window_days:  # undo saturation at the running ads' average daily spend
+            k *= 1 + daily_spend(ads, self.window_days) / self.sat
         aov = rev / buy if buy else 150.0
         return rate, k, aov
 
@@ -191,11 +201,9 @@ def cmd_plan(o):
         ads = [Ad(r["ad"], float(r["spend"]), int(r["impressions"]), int(r["reach"]),
                   int(r["purchases"]), float(r["revenue"])) for r in csv.DictReader(f)]
     days = max(1, o.window_days)
-    # turn window totals into a daily saturation guess: double the average daily spend per ad
-    sat = max(STEP, 2 * sum(a.spend for a in ads) / days / max(1, len(ads)))
     if not ads:
         sys.exit(f"{o.csv}: no ad rows")
-    rows = Planner(o.margin, o.reach_value, sat, window_days=days).plan(ads, o.budget)
+    rows = Planner(o.margin, o.reach_value, window_sat(ads, days), window_days=days).plan(ads, o.budget)
     print(f"{'ad':20} {'budget zl':>9} {'P(profit)':>9} {'exp profit':>10} {'new reach':>9}")
     for r in rows:
         print(f"{r['ad'][:20]:20} {r['spend']:9.0f} {r['p_profit']:9.0%} "
@@ -221,8 +229,9 @@ def cmd_check(_):
     # a new ad with 0 spend borrows the pooled k: it must get the same correction
     new = Ad("new")
     (k2, _, _, _), _, _ = pl._ad_terms(new, pl._pooled([a, new]))
-    avg_daily = 1400 / 14 / 2  # pooled spend per ad per day
-    assert abs(k2 - 50 * (1 + avg_daily / 200)) < 1e-6, "0-spend ad: pooled k ignores saturation"
+    assert abs(k2 - k) < 1e-6, "0-spend ad: pooled k must equal the only running ad's k"
+    assert window_sat([a, new, new], 14) == window_sat([a], 14) == 200, "0-spend ads dilute saturation"
+    assert window_sat([new], 14) == window_sat([], 14) == STEP, "no spend: smallest saturation"
     assert pl.plan([new], 300)[0]["spend"] >= 0, "only 0-spend ads: no crash"
     print("check ok: profit", round(sum(t[0] for t in ts) / len(ts)), "vs equal",
           round(sum(eq) / len(eq)), "| reach", round(sum(t[1] for t in tr) / len(tr)),
